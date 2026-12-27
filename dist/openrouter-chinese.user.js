@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenRouter 中文化插件
 // @namespace    https://github.com/isdoge/openrouter-chinese
-// @version      1.0.6
+// @version      1.0.7
 // @description  中文化 OpenRouter 界面，内置完整词典，支持缓存与多源在线更新
 // @author       狗带带子
 // @icon         https://ts2.tc.mm.bing.net/th/id/ODF.l3ZEv6Gwma3We2rLiXcGSw?w=32&h=32&qlt=90&pcl=fffffa&o=6&pid=1.2
@@ -43,7 +43,7 @@
     "/discover",
     "/compare",
   ];
-  // 模型详情是 /{author}/{slug}，没有统一前缀。拦住站点栏目，避免把文档、博客等两段路径当成模型页。
+  // 模型详情是 /{author}/{slug}，没有统一前缀。先拦住站点栏目，再用页面标记确认，避免营销页等两段路径被翻译。
   const MODEL_DETAIL_BLOCKED_AUTHORS = new Set([
     "about", "account", "activity", "admin", "announcements", "api", "apps",
     "auth", "benchmarks", "blog", "careers", "chat", "collections", "compare",
@@ -245,7 +245,10 @@
     [/^Updated (\d{2}\/\d{2}\/\d{4})$/, "更新于 $1"],
     [/^Top-up platform fee (.+)\.$/, "充值平台手续费 $1。"],
     [/^(.+): up except for one outage; while it is down, requests go to another provider$/, "$1：除一次故障外均正常；故障期间请求会转到其他提供商"],
-    // 模型详情页在 /{author}/{slug}，标题和 FAQ 问句带模型名，不能做成固定词条。
+    [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
+  ];
+  // 只在模型详情页生效。标题和 FAQ 问句带模型名，不能做成固定词条；放进全局规则会改写其它页面的问句。
+  const MODEL_DETAIL_REGEX_RULES = [
     [/^(.+) - API Pricing & Benchmarks \| OpenRouter$/, "$1 - API 定价与基准测试 | OpenRouter"],
     [/^(.+) - API Pricing & Providers \| OpenRouter$/, "$1 - API 定价与提供商 | OpenRouter"],
     [/^(.+) - API Pricing & Providers$/, "$1 - API 定价与提供商"],
@@ -264,11 +267,10 @@
     [/^This model always redirects to the latest model in the (.+) family\.$/, "此模型始终重定向到 $1 系列的最新模型。"],
     [/^How (.+) behaves in a realtime session, plus guides for building with it\.$/, "$1 在实时会话中的行为，以及基于它进行开发的指南。"],
     [/^Favicon for (.+)$/, "$1 的图标"],
-    [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
   ];
 
 
-  const SCRIPT_VERSION = "1.0.6";
+  const SCRIPT_VERSION = "1.0.7";
   const ONLINE_MODE = true;
   const DICTIONARY_REVISION = 2026111303;
   // 本地版构建时注入完整快照；在线版为空对象，词典全部来自外置 JSON。
@@ -292,7 +294,7 @@
   const DICTIONARY_SOURCES = [
     "https://raw.githubusercontent.com/isdoge/openrouter-chinese/main/locales/zh-CN.online.json",
     "https://cdn.jsdelivr.net/gh/isdoge/openrouter-chinese@main/locales/zh-CN.online.json",
-    "https://raw.githubusercontent.com/isdoge/openrouter-chinese/v1.0.6/locales/zh-CN.online.json",
+    "https://raw.githubusercontent.com/isdoge/openrouter-chinese/v1.0.7/locales/zh-CN.online.json",
   ];
   const DICTIONARY_CACHE_KEY = "openrouter-zh-remote-dictionary-v1";
   const DICTIONARY_MAX_BYTES = 800_000;
@@ -511,6 +513,34 @@
     return true;
   }
 
+  // 详情页正文有 data-model-scrolled-nav；首屏 JSON-LD 还有 SoftwareApplication。两者都看，避免只靠其中一个。
+  function hasModelDetailLandmark() {
+    if (typeof document.querySelector === "function") {
+      try {
+        if (document.querySelector("[data-model-scrolled-nav]")) {
+          return true;
+        }
+      } catch {
+        // 测试夹具或尚未挂上的 document 没有可用的 querySelector。
+      }
+    }
+    if (typeof document.querySelectorAll !== "function") {
+      return false;
+    }
+    let scripts;
+    try {
+      scripts = document.querySelectorAll('script[type="application/ld+json"]');
+    } catch {
+      return false;
+    }
+    for (const script of scripts) {
+      if (/"@type"\s*:\s*"SoftwareApplication"/.test(script?.textContent || "")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function isAllowedPath() {
     const pathname = typeof location.pathname === "string" ? location.pathname : "";
     if (pathname === "/") {
@@ -519,7 +549,7 @@
     if (ALLOWED_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
       return true;
     }
-    return isModelDetailPath(pathname);
+    return isModelDetailPath(pathname) && hasModelDetailLandmark();
   }
 
   function translate(source) {
@@ -542,9 +572,14 @@
       return source;
     }
 
-    for (const [pattern, replacement] of REGEX_RULES) {
-      if (pattern.test(trimmed)) {
-        return `${leading}${trimmed.replace(pattern, replacement)}${trailing}`;
+    const ruleSets = isModelDetailPath(typeof location.pathname === "string" ? location.pathname : "")
+      ? [REGEX_RULES, MODEL_DETAIL_REGEX_RULES]
+      : [REGEX_RULES];
+    for (const rules of ruleSets) {
+      for (const [pattern, replacement] of rules) {
+        if (pattern.test(trimmed)) {
+          return `${leading}${trimmed.replace(pattern, replacement)}${trailing}`;
+        }
       }
     }
 

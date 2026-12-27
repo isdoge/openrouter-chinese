@@ -42,10 +42,13 @@ const artifacts = [
   }
   const rules = code.match(/^\s*const REGEX_RULES = \[[\s\S]*?^\s*\];/m)?.[0];
   assert.ok(rules, `expected REGEX_RULES in ${artifact.file}`);
-  return { ...artifact, code, rules };
+  const modelRules = code.match(/^\s*const MODEL_DETAIL_REGEX_RULES = \[[\s\S]*?^\s*\];/m)?.[0];
+  assert.ok(modelRules, `expected MODEL_DETAIL_REGEX_RULES in ${artifact.file}`);
+  return { ...artifact, code, rules, modelRules };
 });
 for (const artifact of artifacts) {
   assert.equal(artifact.rules, artifacts[0].rules, `${artifact.file} must use the same regex rules`);
+  assert.equal(artifact.modelRules, artifacts[0].modelRules, `${artifact.file} must use the same model-detail regex rules`);
 }
 for (const artifact of artifacts) {
   for (const prefix of ["/workspaces", "/spawn", "/discover", "/compare"]) {
@@ -301,6 +304,10 @@ const translationCases = [
   ["Updated 09/25/2026", "更新于 09/25/2026"],
   ["Top-up platform fee 5.5%.", "充值平台手续费 5.5%。"],
   ["Anthropic: up except for one outage; while it is down, requests go to another provider", "Anthropic：除一次故障外均正常；故障期间请求会转到其他提供商"],
+  ["0.0% used of unlimited. Only credits count toward this limit; BYOK does not.", "已使用 0.0%，上限不限。只有余额计入此限额，BYOK 不计入。"],
+];
+
+const modelTranslationCases = [
   ["Kimi K3.2 Flash - API Pricing & Benchmarks | OpenRouter", "Kimi K3.2 Flash - API 定价与基准测试 | OpenRouter"],
   ["Voxtral Mini Transcribe Realtime 3 - API Pricing & Providers", "Voxtral Mini Transcribe Realtime 3 - API 定价与提供商"],
   ["What is the context length of Gemini Helium?", "Gemini Helium 的上下文长度是多少？"],
@@ -310,7 +317,6 @@ const translationCases = [
   ["More models from Google", "更多来自 Google 的模型"],
   ["This model always redirects to the latest model in the Kimi family.", "此模型始终重定向到 Kimi 系列的最新模型。"],
   ["Favicon for moonshotai", "moonshotai 的图标"],
-  ["0.0% used of unlimited. Only credits count toward this limit; BYOK does not.", "已使用 0.0%，上限不限。只有余额计入此限额，BYOK 不计入。"],
 ];
 
 
@@ -338,6 +344,9 @@ for (const artifact of artifacts) {
     assert.match(translate(text), /\btokens?\b/i, `${artifact.file}: tokens must remain English`);
     assert.doesNotMatch(translate(text), /令牌/);
   }
+  for (const [sourceText] of modelTranslationCases) {
+    assert.equal(translate(sourceText), sourceText, `${artifact.file}: model-detail regex must not run on other pages: ${sourceText}`);
+  }
   api.run();
   assert.equal(gmCalls.length, 0, "translation must not call forbidden GM APIs");
   assert.equal(context.document.documentElement.lang, "zh-CN");
@@ -347,12 +356,22 @@ for (const artifact of artifacts) {
     ...artifact,
     pathname: "/moonshotai/kimi-k3.2-flash",
     title: "Kimi K3.2 Flash - API Pricing & Benchmarks | OpenRouter",
+    modelLandmark: true,
   });
   assert.equal(modelPage.context.document.documentElement.lang, "zh-CN", `${artifact.file}: model detail pages must translate`);
-  assert.equal(
-    modelPage.translate("Kimi K3.2 Flash - API Pricing & Benchmarks | OpenRouter"),
-    "Kimi K3.2 Flash - API 定价与基准测试 | OpenRouter",
-  );
+  for (const [sourceText, expected] of modelTranslationCases) {
+    assert.equal(modelPage.translate(sourceText), expected, `${artifact.file}: model detail ${sourceText}`);
+  }
+  const modelPageFromJsonLd = loadTranslator(artifact.code, {
+    ...artifact,
+    pathname: "/google/gemini-helium",
+    modelJsonLd: true,
+  });
+  assert.equal(modelPageFromJsonLd.context.document.documentElement.lang, "zh-CN", `${artifact.file}: JSON-LD landmark must allow model pages`);
+  for (const pathname of ["/partners/acme", "/docs/quickstart"]) {
+    const inactive = loadTranslator(artifact.code, { ...artifact, pathname, expectInactive: true });
+    assert.equal(inactive.api, undefined, `${artifact.file}: ${pathname} must not start translation`);
+  }
 }
 
 console.log(`基础回归通过：${artifacts.length} 类产物，本地版 ${DICTIONARY_ENTRIES} 条内置词典，在线版外置词典，同一正则引擎，本地版无 GM 调用。`);
@@ -381,6 +400,18 @@ function loadTranslator(code, overrides = {}) {
         },
       },
       documentElement: {},
+      querySelector(selector) {
+        if (overrides.modelLandmark && selector === "[data-model-scrolled-nav]") {
+          return { nodeType: 1 };
+        }
+        return null;
+      },
+      querySelectorAll(selector) {
+        if (overrides.modelJsonLd && selector === 'script[type="application/ld+json"]') {
+          return [{ textContent: '{"@type":"SoftwareApplication"}' }];
+        }
+        return [];
+      },
       createTreeWalker() {
         return {
           nextNode() {
@@ -418,6 +449,12 @@ function loadTranslator(code, overrides = {}) {
   vm.runInNewContext(code, context, { filename: overrides.file ?? "openrouter-chinese.user.js", timeout: 3000 });
   // Exercise the actual scheduled startup rather than translating through run() first.
   for (const callback of timers.splice(0)) callback();
+
+  if (overrides.expectInactive) {
+    assert.equal(context.window.__openrouterChinese, undefined, `${overrides.file}: disallowed path must not expose the API`);
+    assert.equal(context.window.__openrouterChineseRemote, undefined, `${overrides.file}: disallowed path must not expose the remote API`);
+    return { context };
+  }
 
   const api = context.window.__openrouterChinese ?? context.window.__openrouterChineseRemote;
   for (const method of ["run", "translate", "refreshDictionary", "getDictionaryStatus"]) {
