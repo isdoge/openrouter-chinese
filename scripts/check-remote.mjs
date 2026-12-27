@@ -110,6 +110,7 @@ function harness(code, {
   const timeouts = [];
   const intervals = [];
   const menus = new Map();
+  const alerts = [];
   function respond(options, response) {
     if (response.event === "error") options.onerror({});
     else if (response.event === "timeout") options.ontimeout();
@@ -117,7 +118,7 @@ function harness(code, {
   }
   const context = {
     document: doc,
-    window: { addEventListener() {}, alert() {} },
+    window: { addEventListener() {}, alert(message) { alerts.push(String(message)); } },
     history: { pushState() {}, replaceState() {} },
     location: { hostname: "openrouter.ai", pathname: "/settings", search: "" },
     NodeFilter: { SHOW_TEXT: 4, FILTER_REJECT: 2, FILTER_ACCEPT: 1 },
@@ -178,7 +179,7 @@ function harness(code, {
     assert.doesNotMatch(title, /自动|导入/i, `menu must not offer auto update or import: ${title}`);
   }
   return {
-    node, doc, element, store, context, api, menus, writes, requestOptions: requests, intervals,
+    node, doc, element, store, context, api, menus, writes, alerts, requestOptions: requests, intervals,
     get requests() { return requests.length; },
     get urls() { return requests.map(({ url }) => { const parsed = new URL(url); parsed.search = ""; return parsed.href; }); },
     get menu() { return [...menus].find(([title]) => /立即更新/.test(title))[1]; },
@@ -267,6 +268,7 @@ for (const artifact of artifacts) {
   };
   h.setReply(envelope(changed, BUILTIN_REVISION + 1));
   assert.equal(await h.menu(), true, "manual menu forces an update");
+  assert.match(h.alerts.at(-1), new RegExp("词典已更新为 \\d{4}-\\d{2}-\\d{2}（" + (BUILTIN_REVISION + 1) + "） 版本"));
   await flush();
   assert.equal(h.node.textContent, "远程热更新已生效", "must retranslate from English source");
   assert.equal(h.doc.title, "标题热更新已生效", "title must retain its English source");

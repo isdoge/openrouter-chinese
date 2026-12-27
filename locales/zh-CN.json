@@ -2661,5 +2661,17 @@
   "Sensitive info": "敏感信息",
   "Automatically detect and handle sensitive information in prompts.": "自动检测并处理提示词中的敏感信息。",
   "ZDR": "零数据保留",
-  "Verified ZDR": "已验证的零数据保留"
+  "Verified ZDR": "已验证的零数据保留",
+  "Attempted in order. Requests fail when no eligible key, here or under Fallback, can serve them.": "按顺序尝试。如果这里和回退里都没有能处理请求的密钥，请求就会失败。",
+  "Treated like prioritized keys while BYOK-only routing is on. OpenRouter endpoints are never attempted.": "开启仅自带密钥路由时，按优先密钥处理。不会尝试 OpenRouter 端点。",
+  "Drag a key here, or add one": "把密钥拖到这里，或添加一个",
+  "Only this key": "仅此密钥",
+  "Only this key, its models": "仅此密钥及其模型",
+  "My keys only": "仅我的密钥",
+  "Know when a Broadcast destination keeps failing, before and after we disable it.": "在广播目标持续失败时通知你，包括我们停用它之前和之后。",
+  "None right now": "目前没有",
+  "No keys are missing a limit or expiry, idle, or safe to remove.": "没有缺少限额或过期时间、处于闲置或可以安全移除的密钥。",
+  "Edit Management Key": "编辑管理密钥",
+  "Management Key": "管理密钥",
+  "and": "和"
 }

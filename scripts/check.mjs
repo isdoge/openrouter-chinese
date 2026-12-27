@@ -319,6 +319,7 @@ const translationCases = [
   ["Add a guardrail name to continue.", "添加护栏名称后才能继续。"],
   ["Select reset frequency", "选择重置周期"],
   ["Workspace guardrails | OpenRouter", "工作区护栏 | OpenRouter"],
+  ["To pick up a draggable item, press the space bar.\n    While dragging, use the arrow keys to move the item.\n    Press space again to drop the item in its new position, or press escape to cancel.", "要拿起可拖动项，请按空格键。拖动时用方向键移动。再次按空格放下，或按 Esc 取消。"],
 ];
 
 const modelTranslationCases = [

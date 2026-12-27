@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
+import { nextDictionaryRevision } from "./dictionary-utils.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = await mkdtemp(path.join(os.tmpdir(), "openrouter-zh-build-"));
@@ -42,7 +43,7 @@ const denied = run("scripts/build.mjs", 1);
 assert.match(denied.stderr, /dictionary:bump/, "词典变化未迭代版本时必须明确拒绝构建");
 run("scripts/bump-dictionary.mjs");
 const bumped = JSON.parse(await readFile(configPath, "utf8"));
-assert.equal(bumped.dictionaryRevision, before.dictionaryRevision + 1);
+assert.equal(bumped.dictionaryRevision, nextDictionaryRevision(before.dictionaryRevision));
 assert.notEqual(bumped.dictionarySha256, before.dictionarySha256);
 run("scripts/build.mjs");
 const outputs2 = await Promise.all(outputs.map(file => readFile(path.join(fixture, file), "utf8")));

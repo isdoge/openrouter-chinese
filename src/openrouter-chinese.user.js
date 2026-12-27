@@ -258,6 +258,7 @@
     [/^Top-up platform fee (.+)\.$/, "充值平台手续费 $1。"],
     [/^(.+): up except for one outage; while it is down, requests go to another provider$/, "$1：除一次故障外均正常；故障期间请求会转到其他提供商"],
     [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
+    [/^To pick up a draggable item, press the space bar\.\s+While dragging, use the arrow keys to move the item\.\s+Press space again to drop the item in its new position, or press escape to cancel\.$/, "要拿起可拖动项，请按空格键。拖动时用方向键移动。再次按空格放下，或按 Esc 取消。"],
   ];
   // 只在模型详情页生效。标题和 FAQ 问句带模型名，不能做成固定词条；放进全局规则会改写其它页面的问句。
   const MODEL_DETAIL_REGEX_RULES = [
@@ -483,19 +484,30 @@
     try { return await dictionaryRequest; } finally { dictionaryRequest = null; }
   }
 
+  function formatDictionaryVersion(revision) {
+    const text = String(revision);
+    if (!/^\d{10}$/.test(text)) return text;
+    return text.slice(0, 4) + "-" + text.slice(4, 6) + "-" + text.slice(6, 8) + "（" + text + "）";
+  }
+
   function setupDictionaryUpdates() {
     const register = (name, callback) => {
       try { GM_registerMenuCommand(name, callback); } catch { /* 菜单不可用不影响翻译 */ }
     };
     register("立即更新中文词典", async () => {
       const ok = await refreshDictionary();
-      window.alert(ok ? "中文词典已更新。" : "未能更新，已保留当前词典。请稍后重试。");
-      return ok;
+      if (!ok) {
+        window.alert("未能更新，已保留当前词典。请稍后重试。");
+        return false;
+      }
+      const revision = getDictionaryStatus().revision;
+      window.alert("词典已更新为 " + formatDictionaryVersion(revision) + " 版本。");
+      return true;
     });
     register("查看词典状态", () => {
       const status = getDictionaryStatus();
       const sources = { builtin: "内置快照", cache: "本地缓存", "legacy-cache": "内置快照＋旧缓存额外条目", remote: "在线更新" };
-      window.alert("脚本版本：" + status.version + "\n词典版本：" + status.revision
+      window.alert("脚本版本：" + status.version + "\n词典版本：" + formatDictionaryVersion(status.revision)
         + "\n来源：" + sources[status.source] + "\n有效条目：" + status.entries);
     });
   }

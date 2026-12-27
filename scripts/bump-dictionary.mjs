@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { dictionaryHash, validateDictionary, validateReleaseConfig } from "./dictionary-utils.mjs";
+import { dictionaryHash, nextDictionaryRevision, validateDictionary, validateReleaseConfig } from "./dictionary-utils.mjs";
 
 const configUrl = new URL("../release.config.json", import.meta.url);
 const dictionary = JSON.parse(await readFile(new URL("../locales/zh-CN.json", import.meta.url), "utf8"));
@@ -10,10 +10,7 @@ const fingerprint = dictionaryHash(dictionary);
 if (fingerprint === config.dictionarySha256) {
   console.log("词典没有变化，版本保持不变。");
 } else {
-  if (!Number.isSafeInteger(config.dictionaryRevision + 1)) {
-    throw new Error("版本号超出安全整数范围");
-  }
-  config.dictionaryRevision += 1;
+  config.dictionaryRevision = nextDictionaryRevision(config.dictionaryRevision);
   config.dictionarySha256 = fingerprint;
   await writeFile(configUrl, JSON.stringify(config, null, 2) + "\n", "utf8");
   const revisionText = String(config.dictionaryRevision);

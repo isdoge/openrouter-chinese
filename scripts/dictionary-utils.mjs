@@ -23,6 +23,33 @@ export function validateDictionary(dictionary) {
   return entries.length;
 }
 
+// revision 是 YYYYMMDD + 两位序号。内容变化时日期用本机当天，序号从 01 起；同一天再变化则序号 +1。
+export function nextDictionaryRevision(current, now = new Date()) {
+  if (!Number.isSafeInteger(current) || current < 1) {
+    throw new Error("词典版本无效");
+  }
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const today = Number(`${year}${month}${day}`);
+  const todayFirst = today * 100 + 1;
+  const todayLast = today * 100 + 99;
+  let next;
+  if (current < todayFirst) {
+    next = todayFirst;
+  } else if (current < todayLast) {
+    next = current + 1;
+  } else if (Math.floor(current / 100) === today) {
+    throw new Error("当天词典版本序号已用完");
+  } else {
+    next = current + 1;
+  }
+  if (!Number.isSafeInteger(next) || next <= current) {
+    throw new Error("词典版本必须递增");
+  }
+  return next;
+}
+
 export function validateReleaseConfig(config) {
   if (!Number.isSafeInteger(config.dictionaryRevision) || config.dictionaryRevision < 1
       || !/^[a-f0-9]{64}$/.test(config.dictionarySha256)) {

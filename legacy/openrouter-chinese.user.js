@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenRouter 中文化插件
 // @namespace    https://github.com/isdoge/openrouter-chinese
-// @version      26.11.13
+// @version      26.12.28
 // @description  中文化 OpenRouter 界面，本地版内置完整词典，不联网获取词典
 // @author       狗带带子
 // @icon         https://ts2.tc.mm.bing.net/th/id/ODF.l3ZEv6Gwma3We2rLiXcGSw?w=32&h=32&qlt=90&pcl=fffffa&o=6&pid=1.2
@@ -253,6 +253,7 @@
     [/^Top-up platform fee (.+)\.$/, "充值平台手续费 $1。"],
     [/^(.+): up except for one outage; while it is down, requests go to another provider$/, "$1：除一次故障外均正常；故障期间请求会转到其他提供商"],
     [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
+    [/^To pick up a draggable item, press the space bar\.\s+While dragging, use the arrow keys to move the item\.\s+Press space again to drop the item in its new position, or press escape to cancel\.$/, "要拿起可拖动项，请按空格键。拖动时用方向键移动。再次按空格放下，或按 Esc 取消。"],
   ];
   // 只在模型详情页生效。标题和 FAQ 问句带模型名，不能做成固定词条；放进全局规则会改写其它页面的问句。
   const MODEL_DETAIL_REGEX_RULES = [
@@ -277,9 +278,9 @@
   ];
 
 
-  const SCRIPT_VERSION = "26.11.13";
+  const SCRIPT_VERSION = "26.12.28";
   const ONLINE_MODE = false;
-  const DICTIONARY_REVISION = 2026111307;
+  const DICTIONARY_REVISION = 2026122804;
   // 本地版构建时注入完整快照；在线版为空对象，词典全部来自外置 JSON。
   const BUILTIN_DICTIONARY = {
   "Skip to content": "跳到内容",
@@ -2944,7 +2945,19 @@
   "Sensitive info": "敏感信息",
   "Automatically detect and handle sensitive information in prompts.": "自动检测并处理提示词中的敏感信息。",
   "ZDR": "零数据保留",
-  "Verified ZDR": "已验证的零数据保留"
+  "Verified ZDR": "已验证的零数据保留",
+  "Attempted in order. Requests fail when no eligible key, here or under Fallback, can serve them.": "按顺序尝试。如果这里和回退里都没有能处理请求的密钥，请求就会失败。",
+  "Treated like prioritized keys while BYOK-only routing is on. OpenRouter endpoints are never attempted.": "开启仅自带密钥路由时，按优先密钥处理。不会尝试 OpenRouter 端点。",
+  "Drag a key here, or add one": "把密钥拖到这里，或添加一个",
+  "Only this key": "仅此密钥",
+  "Only this key, its models": "仅此密钥及其模型",
+  "My keys only": "仅我的密钥",
+  "Know when a Broadcast destination keeps failing, before and after we disable it.": "在广播目标持续失败时通知你，包括我们停用它之前和之后。",
+  "None right now": "目前没有",
+  "No keys are missing a limit or expiry, idle, or safe to remove.": "没有缺少限额或过期时间、处于闲置或可以安全移除的密钥。",
+  "Edit Management Key": "编辑管理密钥",
+  "Management Key": "管理密钥",
+  "and": "和"
 };
   let EXACT_TEXT = new Map(Object.entries(BUILTIN_DICTIONARY));
   let currentRevision = DICTIONARY_REVISION;
