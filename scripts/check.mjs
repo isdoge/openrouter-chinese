@@ -316,6 +316,9 @@ const translationCases = [
   ["Gemini Helium — Price history", "Gemini Helium — 价格历史"],
   ["56.8% of requests", "占请求的 56.8%"],
   ["Your account rules allow 0 of 6 endpoints. Shares are estimates for a typical request across all of OpenRouter; your requests skip the greyed-out endpoints.", "你的账号规则允许 6 个端点中的 0 个。这些占比是对 OpenRouter 上典型请求的估计；你的请求会跳过置灰的端点。"],
+  ["Add a guardrail name to continue.", "添加护栏名称后才能继续。"],
+  ["Select reset frequency", "选择重置周期"],
+  ["Workspace guardrails | OpenRouter", "工作区护栏 | OpenRouter"],
 ];
 
 const modelTranslationCases = [
