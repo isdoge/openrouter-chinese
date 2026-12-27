@@ -302,9 +302,20 @@ const translationCases = [
   ["Model availability · 1 models listed", "模型可用性 · 已列出 1 个模型"],
   ["1 models allowed · 0 providers allowed", "允许 1 个模型 · 允许 0 个提供商"],
   ["Updated 09/25/2026", "更新于 09/25/2026"],
+  ["Updated Sep 25, 2026", "更新于 2026年9月25日"],
+  ["Updated Oct 8, 2026", "更新于 2026年10月8日"],
+  ["Set “Budget · no limit” as the default budget guardrail", "将“预算 · 无限制”设为默认预算护栏"],
+  ["Set “Model availability · 1 models listed” as the default model availability guardrail", "将“模型可用性 · 已列出 1 个模型”设为默认模型可用性护栏"],
+  ["“Budget · no limit” applies to all API keys unless opted out; a key with its own budget uses that instead, and a workspace floor still applies.", "“预算 · 无限制”会应用于所有 API 密钥，除非选择退出；密钥若自有预算则改用那个，工作区下限仍然生效。"],
+  ["“Moderation · no active rules” applies to all API keys unless opted out or they have their own guardrail of this type; that replaces only the key layer, so the creator’s member guardrail still applies.", "“审核 · 无有效规则”会应用于所有 API 密钥，除非选择退出或已有同类护栏；那只替换密钥这一层，创建者的成员护栏仍然生效。"],
   ["Top-up platform fee 5.5%.", "充值平台手续费 5.5%。"],
   ["Anthropic: up except for one outage; while it is down, requests go to another provider", "Anthropic：除一次故障外均正常；故障期间请求会转到其他提供商"],
   ["0.0% used of unlimited. Only credits count toward this limit; BYOK does not.", "已使用 0.0%，上限不限。只有余额计入此限额，BYOK 不计入。"],
+  ["$0.008/minute", "每分钟 $0.008"],
+  ["from $0.09/minute", "每分钟 $0.09 起"],
+  ["Gemini Helium — Price history", "Gemini Helium — 价格历史"],
+  ["56.8% of requests", "占请求的 56.8%"],
+  ["Your account rules allow 0 of 6 endpoints. Shares are estimates for a typical request across all of OpenRouter; your requests skip the greyed-out endpoints.", "你的账号规则允许 6 个端点中的 0 个。这些占比是对 OpenRouter 上典型请求的估计；你的请求会跳过置灰的端点。"],
 ];
 
 const modelTranslationCases = [

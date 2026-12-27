@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenRouter 中文化插件
 // @namespace    https://github.com/isdoge/openrouter-chinese/remote-dictionary-preview
-// @version      1.0.7
+// @version      1.0.8
 // @description  中文化 OpenRouter 界面，内置完整词典，支持缓存与多源在线更新
 // @author       狗带带子
 // @icon         https://ts2.tc.mm.bing.net/th/id/ODF.l3ZEv6Gwma3We2rLiXcGSw?w=32&h=32&qlt=90&pcl=fffffa&o=6&pid=1.2
@@ -168,6 +168,11 @@
     [/^from \$(.+)\/second$/, "每秒 $$$1 起"],
     [/^from \$(.+)\/megapixel-second$/, "每百万像素秒 $$$1 起"],
     [/^\$(.+) per minute$/, "每分钟 $$$1"],
+    [/^\$(.+)\/minute$/, "每分钟 $$$1"],
+    [/^from \$(.+)\/minute$/, "每分钟 $$$1 起"],
+    [/^(.+) — Price history$/, "$1 — 价格历史"],
+    [/^([\d.]+)% of requests$/, "占请求的 $1%"],
+    [/^Your account rules allow (\d+) of (\d+) endpoints\. Shares are estimates for a typical request across all of OpenRouter; your requests skip the greyed-out endpoints\.$/, "你的账号规则允许 $2 个端点中的 $1 个。这些占比是对 OpenRouter 上典型请求的估计；你的请求会跳过置灰的端点。"],
     [/^\$(.+) per image$/, "每张图 $$$1"],
     [/^\$(.+) per 1M characters$/, "每 100 万字符 $$$1"],
     [/^(\d+)\s+available \| (\d+)\s+unavailable$/, "$1 个可用 | $2 个不可用"],
@@ -243,6 +248,13 @@
     [/^Model availability · (\d+) models? listed$/, "模型可用性 · 已列出 $1 个模型"],
     [/^(\d+) models? allowed · (\d+) providers? allowed$/, "允许 $1 个模型 · 允许 $2 个提供商"],
     [/^Updated (\d{2}\/\d{2}\/\d{4})$/, "更新于 $1"],
+    [/^Updated (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})$/, (match, month, day, year) => {
+      const months = { Jan: "1月", Feb: "2月", Mar: "3月", Apr: "4月", May: "5月", Jun: "6月", Jul: "7月", Aug: "8月", Sep: "9月", Oct: "10月", Nov: "11月", Dec: "12月" };
+      return `更新于 ${year}年${months[month]}${day}日`;
+    }],
+    [/^Set “(.+)” as the default (.+) guardrail$/, (match, name, kind) => `将“${translate(name)}”设为默认${translate(kind)}护栏`],
+    [/^“(.+)” applies to all API keys unless opted out; a key with its own budget uses that instead, and a workspace floor still applies\.$/, (match, name) => `“${translate(name)}”会应用于所有 API 密钥，除非选择退出；密钥若自有预算则改用那个，工作区下限仍然生效。`],
+    [/^“(.+)” applies to all API keys unless opted out or they have their own guardrail of this type; that replaces only the key layer, so the creator’s member guardrail still applies\.$/, (match, name) => `“${translate(name)}”会应用于所有 API 密钥，除非选择退出或已有同类护栏；那只替换密钥这一层，创建者的成员护栏仍然生效。`],
     [/^Top-up platform fee (.+)\.$/, "充值平台手续费 $1。"],
     [/^(.+): up except for one outage; while it is down, requests go to another provider$/, "$1：除一次故障外均正常；故障期间请求会转到其他提供商"],
     [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
@@ -270,9 +282,9 @@
   ];
 
 
-  const SCRIPT_VERSION = "1.0.7";
+  const SCRIPT_VERSION = "1.0.8";
   const ONLINE_MODE = true;
-  const DICTIONARY_REVISION = 2026111303;
+  const DICTIONARY_REVISION = 2026111306;
   // 本地版构建时注入完整快照；在线版为空对象，词典全部来自外置 JSON。
   const BUILTIN_DICTIONARY = {};
   let EXACT_TEXT = new Map(Object.entries(BUILTIN_DICTIONARY));
@@ -294,7 +306,7 @@
   const DICTIONARY_SOURCES = [
     "https://raw.githubusercontent.com/isdoge/openrouter-chinese/main/locales/zh-CN.online.json",
     "https://cdn.jsdelivr.net/gh/isdoge/openrouter-chinese@main/locales/zh-CN.online.json",
-    "https://raw.githubusercontent.com/isdoge/openrouter-chinese/v1.0.7/locales/zh-CN.online.json",
+    "https://raw.githubusercontent.com/isdoge/openrouter-chinese/v1.0.8/locales/zh-CN.online.json",
   ];
   const DICTIONARY_CACHE_KEY = "openrouter-zh-remote-dictionary-v1";
   const DICTIONARY_MAX_BYTES = 800_000;
