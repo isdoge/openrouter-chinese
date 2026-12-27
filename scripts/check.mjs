@@ -320,6 +320,18 @@ const translationCases = [
   ["Select reset frequency", "选择重置周期"],
   ["Workspace guardrails | OpenRouter", "工作区护栏 | OpenRouter"],
   ["To pick up a draggable item, press the space bar.\n    While dragging, use the arrow keys to move the item.\n    Press space again to drop the item in its new position, or press escape to cancel.", "要拿起可拖动项，请按空格键。拖动时用方向键移动。再次按空格放下，或按 Esc 取消。"],
+  ["This workspace is restricted to its own provider keys, so OpenRouter capacity is never used for any model.", "此工作区只能使用自己的提供商密钥，因此任何模型都不会使用 OpenRouter 的容量。"],
+  ["Your other keys can still serve this key's models unless this is on.", "除非打开此项，否则你的其他密钥仍可处理此密钥覆盖的模型。"],
+  ["Your other keys can still serve these models. To block them, select specific models under Models, then turn this on.", "你的其他密钥仍可处理这些模型。要屏蔽它们，请在「模型」里选择指定模型，然后打开此项。"],
+  ["Are you sure you want to delete \"sample-key\"? This action cannot be undone.", "确定要删除“sample-key”吗？此操作无法撤销。"],
+  ["$250.00 remaining", "剩余 $250.00"],
+  ["Tracking began on September 23rd, 2025.", "从 2025年9月23日开始记录。"],
+  ["54 minutes ago", "54 分钟前"],
+  ["1 minute ago", "1 分钟前"],
+  ["Toggle Gemini Helium (BYOK) on the chart", "在图表中切换 Gemini Helium (BYOK)"],
+  ["Dec 28, 2026", "2026年12月28日"],
+  ["Nov 27", "11月27日"],
+  ["Select a category", "选择类别"],
 ];
 
 const modelTranslationCases = [

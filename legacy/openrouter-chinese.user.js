@@ -201,6 +201,7 @@
     [/^(\d+) weeks? ago$/, "$1 周前"],
     [/^(\d+) days? ago$/, "$1 天前"],
     [/^(\d+) hours? ago$/, "$1 小时前"],
+    [/^(\d+) minutes? ago$/, "$1 分钟前"],
     [/^(\d+) years? ago$/, "$1 年前"],
     [/^(\d+)mo$/, "$1 个月"],
     [/^([\d.,]+) t\/s$/, "$1 Token/秒"],
@@ -216,6 +217,7 @@
     [/^(\d+) items$/, "$1 项"],
     [/^(\d+) transactions$/, "$1 笔交易"],
     [/^(.+) docs$/, "$1 文档"],
+    [/^Toggle (.+) on the chart$/, "在图表中切换 $1"],
     [/^Toggle (.+)$/, "切换 $1"],
     [/^Total available credits: \$(.+)$/, "总可用余额：$$$1"],
     [/^([\d.,]+[KMBT]?)\s+subrequests$/, "$1 次子请求"],
@@ -254,6 +256,20 @@
     [/^(.+): up except for one outage; while it is down, requests go to another provider$/, "$1：除一次故障外均正常；故障期间请求会转到其他提供商"],
     [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
     [/^To pick up a draggable item, press the space bar\.\s+While dragging, use the arrow keys to move the item\.\s+Press space again to drop the item in its new position, or press escape to cancel\.$/, "要拿起可拖动项，请按空格键。拖动时用方向键移动。再次按空格放下，或按 Esc 取消。"],
+    [/^Are you sure you want to delete "(.+)"\? This action cannot be undone\.$/, "确定要删除“$1”吗？此操作无法撤销。"],
+    [/^(\$[\d,]+(?:\.\d+)?) remaining$/, "剩余 $1"],
+    [/^Tracking began on (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th), (\d{4})\.$/, (match, month, day, year) => {
+      const months = { January: "1月", February: "2月", March: "3月", April: "4月", May: "5月", June: "6月", July: "7月", August: "8月", September: "9月", October: "10月", November: "11月", December: "12月" };
+      return `从 ${year}年${months[month]}${day}日开始记录。`;
+    }],
+    [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})$/, (match, month, day, year) => {
+      const months = { Jan: "1月", Feb: "2月", Mar: "3月", Apr: "4月", May: "5月", Jun: "6月", Jul: "7月", Aug: "8月", Sep: "9月", Oct: "10月", Nov: "11月", Dec: "12月" };
+      return `${year}年${months[month]}${day}日`;
+    }],
+    [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, (match, month, day) => {
+      const months = { Jan: "1月", Feb: "2月", Mar: "3月", Apr: "4月", May: "5月", Jun: "6月", Jul: "7月", Aug: "8月", Sep: "9月", Oct: "10月", Nov: "11月", Dec: "12月" };
+      return `${months[month]}${day}日`;
+    }],
   ];
   // 只在模型详情页生效。标题和 FAQ 问句带模型名，不能做成固定词条；放进全局规则会改写其它页面的问句。
   const MODEL_DETAIL_REGEX_RULES = [
@@ -280,7 +296,7 @@
 
   const SCRIPT_VERSION = "26.12.28";
   const ONLINE_MODE = false;
-  const DICTIONARY_REVISION = 2026122804;
+  const DICTIONARY_REVISION = 2026122806;
   // 本地版构建时注入完整快照；在线版为空对象，词典全部来自外置 JSON。
   const BUILTIN_DICTIONARY = {
   "Skip to content": "跳到内容",
@@ -2957,7 +2973,32 @@
   "No keys are missing a limit or expiry, idle, or safe to remove.": "没有缺少限额或过期时间、处于闲置或可以安全移除的密钥。",
   "Edit Management Key": "编辑管理密钥",
   "Management Key": "管理密钥",
-  "and": "和"
+  "and": "和",
+  "This workspace is restricted to its own provider keys, so OpenRouter capacity is never used for any model.": "此工作区只能使用自己的提供商密钥，因此任何模型都不会使用 OpenRouter 的容量。",
+  "Your other keys can still serve this key's models unless this is on.": "除非打开此项，否则你的其他密钥仍可处理此密钥覆盖的模型。",
+  "Your other keys can still serve these models. To block them, select specific models under Models, then turn this on.": "你的其他密钥仍可处理这些模型。要屏蔽它们，请在「模型」里选择指定模型，然后打开此项。",
+  "Include BYOK": "包含 BYOK",
+  "Apply this key's credit limit to the sum of its BYOK and OpenRouter usage.": "将此密钥的余额限额用于它的 BYOK 用量与 OpenRouter 用量之和。",
+  "Credit usage": "余额用量",
+  "OpenRouter credits consumed by requests made with this key. Any off-platform spend (BYOK) is not counted in these figures.": "使用此密钥的请求所消耗的 OpenRouter 余额。平台外支出（BYOK）不计入这些数字。",
+  "All usage buckets reset at midnight UTC, and weeks are Monday through Sunday.": "所有用量区间都在 UTC 午夜重置，一周按周一到周日计算。",
+  "The last time this key was used successfully in an inference request. Read operations elsewhere on the API are not counted.": "此密钥上次成功用于推理请求的时间。API 其他地方的读取操作不计入。",
+  "No tags yet. Tags let you filter and group this key's usage in Activity.": "还没有标签。标签可以在活动中筛选并分组此密钥的用量。",
+  "Key Limit": "密钥限额",
+  "Disable Key": "停用密钥",
+  "Enable Key": "启用密钥",
+  "Re-enable this key so it can be used again.": "重新启用此密钥，以便再次使用。",
+  "media generations": "媒体生成",
+  "Media will show asynchronous media generations across statuses for the selected filters.": "媒体标签页将显示所选筛选条件下各状态的异步媒体生成记录。",
+  "Select a category": "选择类别",
+  "BYOK usage": "BYOK 用量",
+  "Inference cost of requests served through your own provider keys, billed by your provider rather than OpenRouter credits.": "经由你自己的提供商密钥处理的请求费用，由提供商计费，而不是计入 OpenRouter 余额。",
+  "Credit and BYOK usage combined count toward this key's limit.": "余额与 BYOK 用量合计计入此密钥的限额。",
+  "Credits + BYOK": "余额 + BYOK",
+  "Include BYOK usage in limit": "将 BYOK 用量计入限额",
+  "Requires credit limit": "需要余额限额",
+  "Show credit usage": "显示余额用量",
+  "Show BYOK usage": "显示 BYOK 用量"
 };
   let EXACT_TEXT = new Map(Object.entries(BUILTIN_DICTIONARY));
   let currentRevision = DICTIONARY_REVISION;

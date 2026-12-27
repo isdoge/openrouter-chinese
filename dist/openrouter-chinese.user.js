@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenRouter 中文化插件
 // @namespace    https://github.com/isdoge/openrouter-chinese
-// @version      1.0.9
+// @version      1.0.10
 // @description  中文化 OpenRouter 界面，内置完整词典，支持缓存与多源在线更新
 // @author       狗带带子
 // @icon         https://ts2.tc.mm.bing.net/th/id/ODF.l3ZEv6Gwma3We2rLiXcGSw?w=32&h=32&qlt=90&pcl=fffffa&o=6&pid=1.2
@@ -206,6 +206,7 @@
     [/^(\d+) weeks? ago$/, "$1 周前"],
     [/^(\d+) days? ago$/, "$1 天前"],
     [/^(\d+) hours? ago$/, "$1 小时前"],
+    [/^(\d+) minutes? ago$/, "$1 分钟前"],
     [/^(\d+) years? ago$/, "$1 年前"],
     [/^(\d+)mo$/, "$1 个月"],
     [/^([\d.,]+) t\/s$/, "$1 Token/秒"],
@@ -221,6 +222,7 @@
     [/^(\d+) items$/, "$1 项"],
     [/^(\d+) transactions$/, "$1 笔交易"],
     [/^(.+) docs$/, "$1 文档"],
+    [/^Toggle (.+) on the chart$/, "在图表中切换 $1"],
     [/^Toggle (.+)$/, "切换 $1"],
     [/^Total available credits: \$(.+)$/, "总可用余额：$$$1"],
     [/^([\d.,]+[KMBT]?)\s+subrequests$/, "$1 次子请求"],
@@ -259,6 +261,20 @@
     [/^(.+): up except for one outage; while it is down, requests go to another provider$/, "$1：除一次故障外均正常；故障期间请求会转到其他提供商"],
     [/^([\d.]+)% used of unlimited\. Only credits count toward this limit; BYOK does not\.$/, "已使用 $1%，上限不限。只有余额计入此限额，BYOK 不计入。"],
     [/^To pick up a draggable item, press the space bar\.\s+While dragging, use the arrow keys to move the item\.\s+Press space again to drop the item in its new position, or press escape to cancel\.$/, "要拿起可拖动项，请按空格键。拖动时用方向键移动。再次按空格放下，或按 Esc 取消。"],
+    [/^Are you sure you want to delete "(.+)"\? This action cannot be undone\.$/, "确定要删除“$1”吗？此操作无法撤销。"],
+    [/^(\$[\d,]+(?:\.\d+)?) remaining$/, "剩余 $1"],
+    [/^Tracking began on (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2})(?:st|nd|rd|th), (\d{4})\.$/, (match, month, day, year) => {
+      const months = { January: "1月", February: "2月", March: "3月", April: "4月", May: "5月", June: "6月", July: "7月", August: "8月", September: "9月", October: "10月", November: "11月", December: "12月" };
+      return `从 ${year}年${months[month]}${day}日开始记录。`;
+    }],
+    [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4})$/, (match, month, day, year) => {
+      const months = { Jan: "1月", Feb: "2月", Mar: "3月", Apr: "4月", May: "5月", Jun: "6月", Jul: "7月", Aug: "8月", Sep: "9月", Oct: "10月", Nov: "11月", Dec: "12月" };
+      return `${year}年${months[month]}${day}日`;
+    }],
+    [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})$/, (match, month, day) => {
+      const months = { Jan: "1月", Feb: "2月", Mar: "3月", Apr: "4月", May: "5月", Jun: "6月", Jul: "7月", Aug: "8月", Sep: "9月", Oct: "10月", Nov: "11月", Dec: "12月" };
+      return `${months[month]}${day}日`;
+    }],
   ];
   // 只在模型详情页生效。标题和 FAQ 问句带模型名，不能做成固定词条；放进全局规则会改写其它页面的问句。
   const MODEL_DETAIL_REGEX_RULES = [
@@ -283,9 +299,9 @@
   ];
 
 
-  const SCRIPT_VERSION = "1.0.9";
+  const SCRIPT_VERSION = "1.0.10";
   const ONLINE_MODE = true;
-  const DICTIONARY_REVISION = 2026122804;
+  const DICTIONARY_REVISION = 2026122806;
   // 本地版构建时注入完整快照；在线版为空对象，词典全部来自外置 JSON。
   const BUILTIN_DICTIONARY = {};
   let EXACT_TEXT = new Map(Object.entries(BUILTIN_DICTIONARY));
@@ -307,7 +323,7 @@
   const DICTIONARY_SOURCES = [
     "https://raw.githubusercontent.com/isdoge/openrouter-chinese/main/locales/zh-CN.online.json",
     "https://cdn.jsdelivr.net/gh/isdoge/openrouter-chinese@main/locales/zh-CN.online.json",
-    "https://raw.githubusercontent.com/isdoge/openrouter-chinese/v1.0.9/locales/zh-CN.online.json",
+    "https://raw.githubusercontent.com/isdoge/openrouter-chinese/v1.0.10/locales/zh-CN.online.json",
   ];
   const DICTIONARY_CACHE_KEY = "openrouter-zh-remote-dictionary-v1";
   const DICTIONARY_MAX_BYTES = 800_000;
