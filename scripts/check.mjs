@@ -301,6 +301,16 @@ const translationCases = [
   ["Updated 09/25/2026", "更新于 09/25/2026"],
   ["Top-up platform fee 5.5%.", "充值平台手续费 5.5%。"],
   ["Anthropic: up except for one outage; while it is down, requests go to another provider", "Anthropic：除一次故障外均正常；故障期间请求会转到其他提供商"],
+  ["Kimi K3.2 Flash - API Pricing & Benchmarks | OpenRouter", "Kimi K3.2 Flash - API 定价与基准测试 | OpenRouter"],
+  ["Voxtral Mini Transcribe Realtime 3 - API Pricing & Providers", "Voxtral Mini Transcribe Realtime 3 - API 定价与提供商"],
+  ["What is the context length of Gemini Helium?", "Gemini Helium 的上下文长度是多少？"],
+  ["What is Gemini Helium?", "Gemini Helium 是什么？"],
+  ["How much does Kimi K3.2 Flash cost?", "Kimi K3.2 Flash 要多少钱？"],
+  ["What other text models does MoonshotAI have?", "MoonshotAI 还有哪些其他文本模型？"],
+  ["More models from Google", "更多来自 Google 的模型"],
+  ["This model always redirects to the latest model in the Kimi family.", "此模型始终重定向到 Kimi 系列的最新模型。"],
+  ["Favicon for moonshotai", "moonshotai 的图标"],
+  ["0.0% used of unlimited. Only credits count toward this limit; BYOK does not.", "已使用 0.0%，上限不限。只有余额计入此限额，BYOK 不计入。"],
 ];
 
 
@@ -333,6 +343,16 @@ for (const artifact of artifacts) {
   assert.equal(context.document.documentElement.lang, "zh-CN");
   const { api: homeApi } = loadTranslator(artifact.code, { ...artifact, pathname: "/", title: "OpenRouter" });
   assert.equal(typeof homeApi.run, "function");
+  const modelPage = loadTranslator(artifact.code, {
+    ...artifact,
+    pathname: "/moonshotai/kimi-k3.2-flash",
+    title: "Kimi K3.2 Flash - API Pricing & Benchmarks | OpenRouter",
+  });
+  assert.equal(modelPage.context.document.documentElement.lang, "zh-CN", `${artifact.file}: model detail pages must translate`);
+  assert.equal(
+    modelPage.translate("Kimi K3.2 Flash - API Pricing & Benchmarks | OpenRouter"),
+    "Kimi K3.2 Flash - API 定价与基准测试 | OpenRouter",
+  );
 }
 
 console.log(`基础回归通过：${artifacts.length} 类产物，本地版 ${DICTIONARY_ENTRIES} 条内置词典，在线版外置词典，同一正则引擎，本地版无 GM 调用。`);
